@@ -26,7 +26,7 @@ A Clean Architecture organiza o código em quatro camadas principais:
   A camada de interface com o usuário.
   Contém widgets, páginas e lógica de exibição.
 
-4. **Infraestrutura (Data)**:
+4. **[[Infraestrutura]] (Data)**:
   Implementa os contratos definidos no domínio.
   Contém os detalhes de persistência, API, ou qualquer serviço externo.
 
