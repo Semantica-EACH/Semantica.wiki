@@ -36,9 +36,9 @@ Implementaremos [[Clean Architecture]] para estruturar o projeto, garantindo uma
 
 Com a Clean Architecture, o Semantica será construído para durar, pronto para crescer e evoluir conforme novas demandas surgirem.
 
-### TDD (Test-Driven Development)
+### Desenvolvimento Guiado por Testes (TDD)
 
-Adotaremos Desenvolvimento Guiado por Testes (TDD) como metodologia principal no desenvolvimento do projeto.
+Adotaremos [[Desenvolvimento Guiado por Testes]] (TDD) como metodologia principal no desenvolvimento do projeto.
 
 * **Qualidade de código:** Escrever testes antes do código força o desenvolvedor a considerar cuidadosamente os requisitos e a funcionalidade.
 * **Prevenção de erros:** Testes automatizados ajudam a detectar problemas rapidamente durante o desenvolvimento.
