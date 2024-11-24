@@ -213,16 +213,16 @@ Cenário: Buscar Notas
 
 ## Boas Práticas para a Camada de Infraestrutura
 
-1. Isolar os Detalhes do RDF:
+1. **Isolar os Detalhes do RDF:**
    * Apenas a camada de infraestrutura deve lidar diretamente com RDF e SPARQL.
 
-2. Centralizar Conversões:
+2. **Centralizar Conversões:**
    * Utilize models como NotaRdfModel para todas as conversões entre RDF e o domínio.
 
-3. Uso Eficiente de SPARQL:
+3. **Uso Eficiente de SPARQL:**
    * Garanta que as consultas sejam otimizadas para evitar lentidão no grafo RDF.
 
-4. Testabilidade:
+4. **Testabilidade:**
    * Teste separadamente os repositórios e fontes de dados usando dados RDF simulados.
 
 ## Resumo
