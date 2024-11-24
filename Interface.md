@@ -166,10 +166,10 @@ Cenário: Carregar e Exibir Notas
    * Não misture lógica de negócios (ex.: validação de dados) na camada de interface. Isso deve ficar no domínio ou na aplicação.
 
 2. Reutilização de Widgets:
-   * Crie widgets reutilizáveis, como NotaCard e MarkdownViewer, para evitar duplicação de código.
+   * Crie widgets reutilizáveis, como `NotaCard` e `MarkdownViewer`, para evitar duplicação de código.
 
 3. Gerenciamento de Estado:
-   * Use Cubit ou BLoC para gerenciar estados complexos e evitar misturar lógica de estado nos widgets.
+   * Use `Cubit` ou `BLoC` para gerenciar estados complexos e evitar misturar lógica de estado nos widgets.
 
 4. Testabilidade:
    * Mantenha widgets focados na exibição para facilitar testes com ferramentas como o WidgetTester.
