@@ -26,6 +26,7 @@ lib/
             ├── models/
             ├── datasources/
             └── repositories/
+```
 
 ## Componentes da Camada de Infraestrutura
 
