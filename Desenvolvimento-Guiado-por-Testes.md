@@ -1,4 +1,4 @@
-# Desenvolvimento Guiado por Testes (TDD) em Flutter
+# Desenvolvimento Guiado por Testes em Flutter
 
 O **Desenvolvimento Guiado por Testes (TDD)** é uma metodologia de programação que consiste em escrever testes antes de implementar o código funcional. No contexto do Flutter, o TDD ajuda a criar aplicativos confiáveis, modularizados e fáceis de manter.
 
@@ -201,7 +201,7 @@ void main() {
    * Certifique-se de que o sistema lida corretamente com falhas (ex.: conexão perdida).
 
 5. Automatize testes de integração:
-   * Use o flutter_driver ou integration_test para simular interações completas no aplicativo.
+   * Use o `flutter_driver` ou `integration_test` para simular interações completas no aplicativo.
 
 ## Resumo
 O **TDD em Flutter** ajuda a criar aplicações robustas e bem estruturadas. O fluxo básico é:
@@ -210,13 +210,3 @@ O **TDD em Flutter** ajuda a criar aplicações robustas e bem estruturadas. O f
 3. Refatore para melhorar o código.
 
 Com testes de unidade, widget e integração, você pode garantir que cada camada da aplicação funcione corretamente, resultando em um sistema confiável e fácil de manter.
-
-
-
-
-
-
-
-
-
-Chats do espaço de trabalho Monitor do Debate Político não são usados para treinar nossos modelos. O ChatGPT pode cometer erros.
