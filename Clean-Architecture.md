@@ -14,9 +14,9 @@ A Clean Architecture organiza o código em quatro camadas principais:
 
 1. **[[Domínio]] (Domain)**:
   É o núcleo da aplicação, contendo:
-  ** *Entidades:* Objetos de negócio.
-  ** *Casos de Uso:* Regras de negócios específicas que a aplicação deve implementar.
-  ** *Interfaces (contratos):* Definem como outras camadas podem interagir com o domínio.
+  * *Entidades:* Objetos de negócio.
+  * *Casos de Uso:* Regras de negócios específicas que a aplicação deve implementar.
+  * *Interfaces (contratos):* Definem como outras camadas podem interagir com o domínio.
 
 2. **[[Aplicação]] (Application)**:
   Contém a lógica de orquestração e coordenação entre a interface do usuário e o domínio.
