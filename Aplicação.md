@@ -21,7 +21,7 @@ No *Semantica*, a camada de aplicação pode ser organizada da seguinte forma:
 lib/
 └── features/
     └── notas/
-        ├── presentation/ 
+        └──  presentation/ 
             ├── cubit/
             └── pages/
 ```
