@@ -148,33 +148,31 @@ O widget usa o pacote `flutter_markdown` para transformar texto Markdown em um f
 Cenário: Carregar e Exibir Notas
 
 1. Usuário abre a aplicação:
-* A `NotaPage` é carregada.
+   * A `NotaPage` é carregada.
 
 2. Cubit inicia a busca por notas:
-* A página chama o método `carregarNotas` do `NotaCubit`.
+   * A página chama o método `carregarNotas` do `NotaCubit`.
 
 3. O estado muda para `NotaLoading`.
-* Cubit retorna o estado com as notas:
-* Após carregar as notas da camada de domínio, o `NotaCubit` emite o estado `NotaLoaded`.
+   * Cubit retorna o estado com as notas:
+   * Após carregar as notas da camada de domínio, o `NotaCubit` emite o estado `NotaLoaded`.
 
 4. Interface exibe as notas:
-* O `BlocBuilder` detecta o novo estado e atualiza a lista de notas na interface.
+   * O `BlocBuilder` detecta o novo estado e atualiza a lista de notas na interface.
 
 ## Boas Práticas para a Camada de Interface
-1. Sem lógica de negócios:
 
-* Não misture lógica de negócios (ex.: validação de dados) na camada de interface. Isso deve ficar no domínio ou na aplicação.
+1. Sem lógica de negócios:
+   * Não misture lógica de negócios (ex.: validação de dados) na camada de interface. Isso deve ficar no domínio ou na aplicação.
 
 2. Reutilização de Widgets:
-
-* Crie widgets reutilizáveis, como NotaCard e MarkdownViewer, para evitar duplicação de código.
+   * Crie widgets reutilizáveis, como NotaCard e MarkdownViewer, para evitar duplicação de código.
 
 3. Gerenciamento de Estado:
-
-* Use Cubit ou BLoC para gerenciar estados complexos e evitar misturar lógica de estado nos widgets.
+   * Use Cubit ou BLoC para gerenciar estados complexos e evitar misturar lógica de estado nos widgets.
 
 4. Testabilidade:
-* Mantenha widgets focados na exibição para facilitar testes com ferramentas como o WidgetTester.
+   * Mantenha widgets focados na exibição para facilitar testes com ferramentas como o WidgetTester.
 
 ## Resumo
 Na [[Clean Architecture]], a camada de interface:
@@ -184,7 +182,3 @@ Na [[Clean Architecture]], a camada de interface:
 * Depende da camada de aplicação para gerenciar estado e da camada de domínio para lógica de negócios.
 
 Com essa organização, o Semantica proporciona uma interface intuitiva e flexível, enquanto mantém o código modular e de fácil manutenção.
-
-
-
-
