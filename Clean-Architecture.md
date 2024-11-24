@@ -38,16 +38,16 @@ A Clean Architecture organiza o código em quatro camadas principais:
 ## Estrutura do Código
 ```
 lib/
-├── features/
-│   └── markdown_viewer/
-│       ├── domain/
-│       │   ├── entities/
-│       │   ├── repositories/
-│       │   └── usecases/
-│       ├── presentation/
-│       │   ├── cubit/
-│       │   └── pages/
-│       └── data/
-│           ├── datasources/
-│           └── repositories/
+└── features/
+    └── markdown_viewer/
+        ├── domain/
+        │   ├── entities/
+        │   ├── repositories/
+        │   └── usecases/
+        ├── presentation/
+        │   ├── cubit/
+        │   └── pages/
+        └── data/
+            ├── datasources/
+            └── repositories/
 ```
