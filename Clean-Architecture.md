@@ -12,21 +12,21 @@
 ## Estrutura do Projeto
 A Clean Architecture organiza o código em quatro camadas principais:
 
-1. Domínio (Domain):
+1. **Domínio (Domain)**:
   É o núcleo da aplicação, contendo:
-  * Entidades: Objetos de negócio.
-  * Casos de Uso: Regras de negócios específicas que a aplicação deve implementar.
-  * Interfaces (contratos): Definem como outras camadas podem interagir com o domínio.
+  * *Entidades:* Objetos de negócio.
+  * *Casos de Uso:* Regras de negócios específicas que a aplicação deve implementar.
+  * *Interfaces (contratos):* Definem como outras camadas podem interagir com o domínio.
 
-2. Aplicação (Application):
+2. **Aplicação (Application)**:
   Contém a lógica de orquestração e coordenação entre a interface do usuário e o domínio.
   Aqui estão os controladores, cubits, blocos ou view models.
 
-3. Interface (Presentation):
+3. **Interface (Presentation)**:
   A camada de interface com o usuário.
   Contém widgets, páginas e lógica de exibição.
 
-4. Infraestrutura (Data):
+4. **Infraestrutura (Data)**:
   Implementa os contratos definidos no domínio.
   Contém os detalhes de persistência, API, ou qualquer serviço externo.
 
@@ -36,7 +36,7 @@ A Clean Architecture organiza o código em quatro camadas principais:
 * **Testabilidade:** Cada camada pode ser testada isoladamente, facilitando o uso de TDD.
 
 ## Estrutura do Código
-
+```
 lib/
 ├── features/
 │   └── markdown_viewer/
@@ -50,3 +50,4 @@ lib/
 │       └── data/
 │           ├── datasources/
 │           └── repositories/
+```
