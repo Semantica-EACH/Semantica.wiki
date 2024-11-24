@@ -1,4 +1,4 @@
-# A Camada de Interface (Presentation) na Clean Architecture
+# A Camada de Interface na Clean Architecture
 
 A camada de interface (Presentation) é a parte visível do sistema para o usuário. É onde os dados processados pela aplicação são exibidos e as interações do usuário são capturadas. No contexto da [[Clean Architecture]], esta camada é responsável apenas pela exibição e pela comunicação com a camada de aplicação (geralmente por meio de `Cubit` ou `BLoC`).
 
