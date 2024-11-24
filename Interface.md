@@ -172,7 +172,7 @@ Cenário: Carregar e Exibir Notas
    * Use `Cubit` ou `BLoC` para gerenciar estados complexos e evitar misturar lógica de estado nos widgets.
 
 4. Testabilidade:
-   * Mantenha widgets focados na exibição para facilitar testes com ferramentas como o WidgetTester.
+   * Mantenha widgets focados na exibição para facilitar testes com ferramentas como o `WidgetTester`.
 
 ## Resumo
 Na [[Clean Architecture]], a camada de interface:
