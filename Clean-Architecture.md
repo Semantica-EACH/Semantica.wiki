@@ -22,7 +22,7 @@ A Clean Architecture organiza o código em quatro camadas principais:
   Contém a lógica de orquestração e coordenação entre a interface do usuário e o domínio.
   Aqui estão os controladores, cubits, blocos ou view models.
 
-3. **Interface (Presentation)**:
+3. **[[Interface]] (Presentation)**:
   A camada de interface com o usuário.
   Contém widgets, páginas e lógica de exibição.
 
