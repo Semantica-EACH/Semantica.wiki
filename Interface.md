@@ -19,7 +19,7 @@ A organização da camada de interface pode ser algo como:
 lib/
 └── features/
     └── notas/
-        ├── presentation/
+        └── presentation/
             ├── cubit/
             ├── pages/
             └── widgets/
