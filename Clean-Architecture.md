@@ -12,7 +12,7 @@
 ## Estrutura do Projeto
 A Clean Architecture organiza o código em quatro camadas principais:
 
-1. **Domínio (Domain)**:
+1. **[[Domínio]] (Domain)**:
   É o núcleo da aplicação, contendo:
   * *Entidades:* Objetos de negócio.
   * *Casos de Uso:* Regras de negócios específicas que a aplicação deve implementar.
