@@ -2,11 +2,11 @@
 
 A camada de aplicação (ou Application Layer) é responsável por conectar a lógica central da aplicação (camada de domínio) à interface do usuário (camada de apresentação). Ela gerencia o estado da aplicação e coordena as interações entre os casos de uso e a interface.
 
-No contexto do **Semantica**, a camada de aplicação:
+No contexto do Semantica, a camada de aplicação:
 
-* Gerencia o estado das operações relacionadas às notas.
-* Interage com os **casos de uso** para executar ações no sistema.
-* Organiza e transforma os resultados do domínio para exibição na interface do usuário.
+* Gerencia estados relacionados às páginas Markdown.
+* Interage com os casos de uso da camada de domínio para executar operações como carregar e salvar páginas.
+* Transforma resultados do domínio em estados compreensíveis pela interface do usuário.
 
 ## Objetivo da Camada de Aplicação
 
@@ -15,18 +15,14 @@ No contexto do **Semantica**, a camada de aplicação:
 * Garantir que a interface do usuário receba os dados no formato correto.
 
 ## Estrutura da Camada de Aplicação
-No *Semantica*, a camada de aplicação pode ser organizada da seguinte forma:
+No **Semantica**, a camada de aplicação é organizada utilizando o **Cubit**, uma ferramenta do pacote Flutter Bloc, para gerenciar estados de forma eficiente e reativa.
 
-```
-lib/
-└── features/
-    └── notas/
-        └──  presentation/ 
-            ├── cubit/
-            └── pages/
-```
-
-A camada de aplicação está dentro do diretório `presentation/cubit`, que gerencia o estado e fornece dados para os widgets.
+Principais Componentes:
+* Cubit (Gerenciador de Estado):
+  * Lida com a lógica de estado, como alternar entre os modos de visualização e edição.
+  * Interage diretamente com os casos de uso para executar ações específicas.
+* Estados:
+  * Representam diferentes situações, como "modo de edição", "visualização" ou "erro".
 
 ## Componentes da Camada de Aplicação
 
@@ -43,129 +39,81 @@ Um **Cubit** é uma classe que gerencia o estado e emite mudanças para a interf
 Exemplo de um Cubit:
 
 ```dart
-import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../domain/entities/nota.dart';
-import '../../domain/usecases/buscar_notas.dart';
+class PageCubit extends Cubit<PageState> {
+  final Page page;
+  final SavePageContentUseCase savePageContentUseCase;
 
-part 'nota_state.dart';
+  PageCubit({required this.page, required this.savePageContentUseCase})
+      : super(PageViewing());
 
-class NotaCubit extends Cubit<NotaState> {
-  final BuscarNotas buscarNotas;
+  void enterEditMode() {
+    emit(PageEditing());
+  }
 
-  NotaCubit(this.buscarNotas) : super(NotaInitial());
+  void exitEditMode(String newContent) async {
+    page.content = newContent;
+    await savePageContentUseCase.call(page);
+    emit(PageViewing());
+  }
 
-  Future<void> carregarNotas() async {
-    emit(NotaLoading());
-    try {
-      final notas = await buscarNotas();
-      emit(NotaLoaded(notas));
-    } catch (e) {
-      emit(NotaError("Erro ao carregar notas."));
-    }
+  void returnToViewing() {
+    emit(PageViewing());
   }
 }
 ```
 
-Explicação:
-
-* **Construtor:** Recebe o caso de uso BuscarNotas, que lida com a lógica de negócios.
-* **Método `carregarNotas`:**
-  1. Altera o estado para NotaLoading para indicar que os dados estão sendo carregados.
-  2. Chama o caso de uso buscarNotas.
-  3. Atualiza o estado para NotaLoaded com a lista de notas ou para NotaError em caso de falha.
+Responsabilidades do `PageCubit`
+* Gerenciar Estados:
+  * Alterna entre `PageViewing` (visualização) e `PageEditing` (edição).
+* Interagir com Casos de Uso:
+  * Usa o `SavePageContentUseCase` para salvar alterações no conteúdo.
+* Notificar a Interface:
+  * Emite estados específicos para informar à interface sobre mudanças, como entrada no modo de edição.
 
 ### 2. Estados
 Um Cubit utiliza estados para informar à interface o que está acontecendo.
 
-Exemplo de Estados para `NotaCubit`:
+Exemplo no Semantica:
 
 ```dart
-part of 'nota_cubit.dart';
+abstract class PageState {}
 
-abstract class NotaState {}
+class PageViewing extends PageState {}
 
-class NotaInitial extends NotaState {}
-
-class NotaLoading extends NotaState {}
-
-class NotaLoaded extends NotaState {
-  final List<Nota> notas;
-
-  NotaLoaded(this.notas);
-}
-
-class NotaError extends NotaState {
-  final String mensagem;
-
-  NotaError(this.mensagem);
-}
+class PageEditing extends PageState {}
 ```
 
 Explicação:
-* `NotaInitial`: Estado inicial, antes de qualquer ação.
-* `NotaLoading`: Estado enquanto as notas estão sendo carregadas.
-* `NotaLoaded`: Estado quando as notas foram carregadas com sucesso.
-* `NotaError`: Estado em caso de erro ao carregar notas.
+* `PageViewing`: Indica que a página está no modo de visualização.
+* `PageEditing`: Indica que a página está sendo editada.
 
 ## Fluxo de Dados na Camada de Aplicação
 1. Usuário Interage com a Interface:
 
-   * Um botão na interface chama o método `carregarNotas` no `NotaCubit`.
+   * O usuário aciona uma ação (por exemplo, entrar no modo de edição).
 
-2. Cubit Invoca o Caso de Uso:
+2. Cubit:
 
-   * O `NotaCubit` chama o caso de uso `BuscarNotas` na camada de domínio.
+   * O `PageCubit` recebe a solicitação e executa a lógica apropriada (por exemplo, alternar para `PageEditing`).
 
-3. Caso de Uso Retorna os Dados:
+3. Casos de Uso:
 
-   * O caso de uso interage com o repositório e retorna a lista de notas.
+   * Durante certas ações, o `PageCubit` chama os casos de uso (como `SavePageContentUseCase`) para interagir com o domínio.
 
-4. Cubit Atualiza o Estado:
+4. Atualização o Estado:
 
-   * O `NotaCubit` emite um novo estado (`NotaLoaded` ou `NotaError`).
+   * O `PageCubit` emite um novo estado, que é capturado pela interface.
 
-5. Interface Reage ao Estado:
+5. Interface:
 
-   * Widgets como `BlocBuilder` são atualizados automaticamente com base no novo estado.
+   * Reage ao novo estado e atualiza a exibição (por exemplo, exibe o editor de texto).
 
-### Como o Cubit Interage com a Interface
 
-O `BlocBuilder` é um widget que constrói a interface com base no estado atual.
-
-Exemplo na Interface:
-
-```dart
-BlocBuilder<NotaCubit, NotaState>(
-  builder: (context, state) {
-    if (state is NotaLoading) {
-      return Center(child: CircularProgressIndicator());
-    } else if (state is NotaLoaded) {
-      return ListView.builder(
-        itemCount: state.notas.length,
-        itemBuilder: (context, index) {
-          return ListTile(
-            title: Text(state.notas[index].titulo),
-          );
-        },
-      );
-    } else if (state is NotaError) {
-      return Center(child: Text(state.mensagem));
-    }
-    return Center(child: Text("Nenhuma nota encontrada."));
-  },
-);
-```
-
-Explicação:
-* Quando o estado é `NotaLoading`, exibe um loader.
-* Quando o estado é `NotaLoaded`, exibe a lista de notas.
-* Quando o estado é `NotaError`, exibe uma mensagem de erro.
-* No estado inicial, exibe uma mensagem padrão.
 
 ## Benefícios da Camada de Aplicação
 1. Gerenciamento Centralizado do Estado:
 
-   * Todo o estado relacionado às notas é controlado pelo NotaCubit, facilitando o rastreamento e depuração.
+   * Todo o estado relacionado às páginas Markdown é gerenciado pelo `PageCubit`, facilitando a manutenção e o rastreamento.
 
 2. Separação de Responsabilidades:
 
