@@ -31,7 +31,6 @@ lib/
 └── features/
     └── page/
         └── data/
-            ├── models/
             ├── datasources/
             └── repositories/
 ```
@@ -125,9 +124,8 @@ class PageRepositoryImpl implements PageRepository {
 Cenário: Carregar uma Página Markdown
 
 1. O caso de uso na camada de aplicação solicita uma página ao `PageRepositoryImpl`.
-2. O repositório chama o `FileDataSource` para carregar o arquivo do sistema de arquivos.
-3. O datasource retorna um `PageModel`, que é convertido em uma entidade Page pelo repositório.
-4. A entidade é retornada à camada de aplicação.
+2. O repositório chama o datasource `PageLoader` para carregar o arquivo do sistema de arquivos.
+3. O datasource retorna um objeto do modelo `Page`.
 
 ## Resumo
 
