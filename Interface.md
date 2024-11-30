@@ -12,153 +12,145 @@ No projeto Semantica, a camada de interface gerencia a exibição e a interaçã
 
 A camada de interface não contém lógica de negócios ou detalhes técnicos relacionados a dados. Ela simplesmente **reage a estados** fornecidos pela camada de aplicação.
 
-## Estrutura da Camada de Interface
-A organização da camada de interface pode ser algo como:
-
-```
-lib/
-└── features/
-    └── notas/
-        └── presentation/
-            ├── cubit/
-            ├── pages/
-            └── widgets/
-```
 
 ## Componentes da Camada de Interface
 ### 1. Páginas
 
 As páginas são os widgets principais que compõem a interface. Elas representam telas completas, como uma lista de notas ou o editor de Markdown. Cada página interage com um `Cubit` (ou `BLoC`) para acessar e exibir os dados.
 
-Exemplo: Página de Notas
-```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import '../cubit/nota_cubit.dart';
+Exemplo: `HomeScreen`
+A `HomeScreen` é a página principal, onde as páginas Markdown podem ser editadas ou visualizadas.
 
-class NotaPage extends StatelessWidget {
+```dart
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  HomeScreenState createState() => HomeScreenState();
+}
+
+class HomeScreenState extends State<HomeScreen> {
+  // Controla o componente atual a ser exibido
+  Component? _currentComponent;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Minhas Notas'),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.add),
-            onPressed: () {
-              // Navegar para a página de criação de nota
-              Navigator.pushNamed(context, '/editarNota');
-            },
+      appBar: CustomAppBar(
+        onShowPageDialog: _showPageDialog, // Mostra o diálogo para carregar uma página
+      ),
+      body: Row(
+        children: [
+          Expanded(
+            flex: 5,
+            child: CentralArea(component: _currentComponent),
           ),
         ],
       ),
-      body: BlocBuilder<NotaCubit, NotaState>(
-        builder: (context, state) {
-          if (state is NotaLoading) {
-            return Center(child: CircularProgressIndicator());
-          } else if (state is NotaLoaded) {
-            return ListView.builder(
-              itemCount: state.notas.length,
-              itemBuilder: (context, index) {
-                return NotaCard(nota: state.notas[index]);
-              },
-            );
-          } else if (state is NotaError) {
-            return Center(child: Text(state.mensagem));
-          }
-          return Center(child: Text('Nenhuma nota encontrada.'));
-        },
-      ),
     );
+  }
+
+  void _showPageDialog() {
+    // Exibe o diálogo para carregar ou salvar uma página
   }
 }
 ```
 
 Explicação:
-* A página usa `BlocBuilder` para observar o `NotaCubit` e reconstruir a interface com base no estado.
-* Dependendo do estado, ela exibe um loader, uma lista de notas ou uma mensagem de erro.
+* Gerencia Componentes Dinâmicos:
+  * A `HomeScreen` alterna entre diferentes componentes com base nas ações do usuário.
+* Interage com `CustomAppBar`:
+  * Um widget reutilizável que captura eventos, como mostrar o diálogo de carregar páginas.
 
 ### 2. Widgets
 Os widgets são componentes reutilizáveis que compõem as páginas. Eles encapsulam a lógica de exibição de partes menores da interface.
 
-Exemplo: Widget NotaCard
+Exemplo: `MarkdownEditor`
+Permite ao usuário editar conteúdo Markdown com pré-visualização de sintaxe.
+
 ```dart
-import 'package:flutter/material.dart';
-import '../../domain/entities/nota.dart';
+class MarkdownEditor extends StatelessWidget {
+  final String initialContent;
+  final ValueChanged<String> onContentChanged;
 
-class NotaCard extends StatelessWidget {
-  final Nota nota;
-
-  const NotaCard({required this.nota});
+  const MarkdownEditor({
+    super.key,
+    required this.initialContent,
+    required this.onContentChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        title: Text(nota.titulo),
-        subtitle: Text(
-          nota.conteudo.length > 50
-              ? '${nota.conteudo.substring(0, 50)}...'
-              : nota.conteudo,
+    final TextEditingController controller =
+        TextEditingController(text: initialContent);
+
+    return Column(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: controller,
+            maxLines: null,
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+              hintText: 'Digite o conteúdo Markdown aqui...',
+            ),
+            onChanged: onContentChanged,
+          ),
         ),
-        onTap: () {
-          Navigator.pushNamed(context, '/editarNota', arguments: nota);
-        },
-      ),
+        Expanded(
+          child: HighlightView(
+            controller.text,
+            language: 'markdown',
+            theme: githubTheme,
+            padding: const EdgeInsets.all(16),
+            textStyle: const TextStyle(fontFamily: 'monospace', fontSize: 16),
+          ),
+        ),
+      ],
     );
   }
 }
 ```
 
 Explicação:
-* `NotaCard` exibe o título e uma prévia do conteúdo da nota.
-* Quando clicado, o widget navega para a página de edição.
+* Edição e Pré-visualização:
+  * Combina um editor de texto com uma pré-visualização de sintaxe em tempo real.
+* Callback `onContentChanged`:
+  * Comunica alterações de conteúdo para a camada de aplicação.
 
-### 3. Renderização de Markdown
-
-O projeto Semantica usa um widget dedicado para renderizar conteúdo Markdown.
-
-Exemplo: Widget MarkdownViewer
-```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
-
-class MarkdownViewer extends StatelessWidget {
-  final String markdownContent;
-
-  const MarkdownViewer({required this.markdownContent});
-
-  @override
-  Widget build(BuildContext context) {
-    return Markdown(
-      data: markdownContent,
-      styleSheet: MarkdownStyleSheet(
-        p: TextStyle(fontSize: 16.0),
-        h1: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
-      ),
-    );
-  }
-}
-```
-
-Explicação:
-O widget usa o pacote `flutter_markdown` para transformar texto Markdown em um formato visual.
+Outros Widgets Reutilizáveis
+* MarkdownViewer:
+  * Renderiza o conteúdo Markdown em um formato visual.
+* CentralArea:
+  * Renderiza dinamicamente um componente central com base no estado da aplicação.
 
 ## Fluxo de Interação na Camada de Interface
-Cenário: Carregar e Exibir Notas
 
-1. Usuário abre a aplicação:
-   * A `NotaPage` é carregada.
+Cenário: O usuário clica na página para modificar seu conteúdo.
 
-2. Cubit inicia a busca por notas:
-   * A página chama o método `carregarNotas` do `NotaCubit`.
+Fluxo:
+1. A interação é capturada pelo Widget
+2. O evento é delegado para o `PageCubit`, que altera o estado para `PageEditing`
+3. A interface escuta a mudança de estado e renderiza o `MarkdownEditor`
+Exemplo:
+```dart
+BlocBuilder<PageCubit, PageState>(
+  builder: (context, state) {
+    if (state is PageViewing) {
+      return MarkdownViewer(markdownContent: context.read<PageCubit>().page.content);
+    } else if (state is PageEditing) {
+      return MarkdownEditor(
+        initialContent: context.read<PageCubit>().page.content,
+        onContentChanged: (newContent) {
+          context.read<PageCubit>().exitEditMode(newContent);
+        },
+      );
+    }
+    return Container();
+  },
+);
+```
 
-3. O estado muda para `NotaLoading`.
-   * Cubit retorna o estado com as notas:
-   * Após carregar as notas da camada de domínio, o `NotaCubit` emite o estado `NotaLoaded`.
-
-4. Interface exibe as notas:
-   * O `BlocBuilder` detecta o novo estado e atualiza a lista de notas na interface.
 
 ## Boas Práticas para a Camada de Interface
 
@@ -166,19 +158,21 @@ Cenário: Carregar e Exibir Notas
    * Não misture lógica de negócios (ex.: validação de dados) na camada de interface. Isso deve ficar no domínio ou na aplicação.
 
 2. Reutilização de Widgets:
-   * Crie widgets reutilizáveis, como `NotaCard` e `MarkdownViewer`, para evitar duplicação de código.
+   * Crie widgets reutilizáveis, como `MarkdownEditor` e `MarkdownViewer`, para evitar duplicação de código.
 
 3. Gerenciamento de Estado:
-   * Use `Cubit` ou `BLoC` para gerenciar estados complexos e evitar misturar lógica de estado nos widgets.
+   * Use `Cubit` para gerenciar estados complexos e evitar misturar lógica de estado nos widgets.
 
 4. Testabilidade:
    * Mantenha widgets focados na exibição para facilitar testes com ferramentas como o `WidgetTester`.
 
 ## Resumo
-Na [[Clean Architecture]], a camada de interface:
+Na [[Clean Architecture]], a camada de interface é a ponte entre o usuário e o sistema, exibindo informações e capturando interações de maneira reativa. No Semantica, essa camada foi projetada com:
+* **Páginas principais**: Como a `HomeScreen`, que organiza a interface e integra componentes reutilizáveis.
+* **Widgets modulares**: Como `MarkdownEditor` e `MarkdownViewer`, que lidam com a exibição e edição de páginas Markdown.
 
-* Exibe informações ao usuário (ex.: lista de notas).
-* Captura interações do usuário (ex.: clicar em um botão ou editar uma nota).
-* Depende da camada de aplicação para gerenciar estado e da camada de domínio para lógica de negócios.
+Ao manter a camada de interface desacoplada da lógica de negócios e do gerenciamento de estado, o sistema se torna mais modular, testável e fácil de manter, proporcionando uma experiência fluida para o usuário.
 
-Com essa organização, o Semantica proporciona uma interface intuitiva e flexível, enquanto mantém o código modular e de fácil manutenção.
+
+
+
