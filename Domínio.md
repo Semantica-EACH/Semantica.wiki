@@ -7,14 +7,15 @@ No Semantica, a camada de domínio é responsável por gerenciar as operações 
 ## Objetivo da Camada de Domínio
 A camada de domínio lida com o que deve ser feito, enquanto delega como fazer para outras camadas. Por exemplo:
 
-* Ela sabe que uma nota precisa ser criada, mas não se importa se isso será salvo em um banco de dados ou arquivo local.
-* Ela sabe que uma nota precisa ser renderizada, mas não define como será exibida na tela.
+Exemplos no Semantica:
+* A lógica sabe que uma página Markdown precisa ser salva, mas não importa se isso será feito em um banco de dados ou arquivo local.
+* A camada reconhece que uma página deve ser carregada, mas não define como isso ocorre, deixando para a camada de dados decidir.
 
 Essa separação torna a aplicação mais robusta, pois mudanças em tecnologias (como substituir uma API) não impactam a lógica central.
 
 ## Componentes da Camada de Domínio
 
-A camada de domínio é composta por três elementos principais:
+A camada de domínio no Semantica é composta por três elementos principais: **Entidades**, **Casos de Uso** e **Repositórios (Contratos)**.
 
 1. Entidades
 
@@ -24,34 +25,23 @@ São simples e independentes, focadas apenas nos dados e operações fundamentai
 Exemplo no Semantica:
 
 ```dart
-class Nota {
-  final String id;
-  final String titulo;
-  final String conteudo; // Markdown puro.
-  final DateTime dataCriacao;
-  final DateTime? dataEdicao;
+class Page {
+  final String path;
+  String title;
+  DateTime timestamp;
+  List<String> metadata;
+  String content;
 
-  Nota({
-    required this.id,
-    required this.titulo,
-    required this.conteudo,
-    required this.dataCriacao,
-    this.dataEdicao,
+  Page({
+    required this.path,
+    required this.title,
+    required this.timestamp,
+    required this.metadata,
+    required this.content,
   });
-
-  Nota editar(String novoConteudo) {
-    return Nota(
-      id: id,
-      titulo: titulo,
-      conteudo: novoConteudo,
-      dataCriacao: dataCriacao,
-      dataEdicao: DateTime.now(),
-    );
-  }
 }
 ```
 
-Nota é uma das principais entidade do Semantica. Ela contém os atributos da nota (título, conteúdo em Markdown, etc.) e métodos que encapsulam regras de negócio, como atualizar o conteúdo (editar).
 
 2. Casos de Uso
 
@@ -60,40 +50,39 @@ Nota é uma das principais entidade do Semantica. Ela contém os atributos da no
 
 Exemplos no Semantica:
 
-**Caso de uso: Criar uma Nota**
+**Carregar uma Página:** `GetPageUseCase` Este caso de uso lida com a lógica de carregar uma página a partir de seu caminho:
 
 ```dart
-class CriarNota {
-  final NotaRepository repository;
+class GetPageUseCase {
+  final PageRepository repository;
 
-  CriarNota(this.repository);
+  GetPageUseCase({required this.repository});
 
-  Future<void> call(String titulo, String conteudo) async {
-    final novaNota = Nota(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      titulo: titulo,
-      conteudo: conteudo,
-      dataCriacao: DateTime.now(),
-    );
-    await repository.salvarNota(novaNota);
+  Future<Page> call(String path) async {
+    return await repository.getPage(path);
   }
 }
 ```
 
-Este caso de uso define como criar uma nova nota. Ele delega a tarefa de salvar a nota para um repositório, que será implementado na camada de dados.
+* **Responsabilidade:** Delegar a tarefa de carregar uma página ao repositório, retornando a entidade Page.
+* **Independência:** Não se preocupa com a origem dos dados (arquivo, banco de dados, etc.).
 
-**Caso de uso: Renderizar uma Nota**
+**Salvar Conteúdo de uma Página:** `SavePageContentUseCase` Este caso de uso lida com a lógica de salvar as alterações feitas em uma página:
 
 ```dart
-class RenderizarNota {
-  RenderizarNota();
+class SavePageContentUseCase {
+  final PageRepository repository;
 
-  String call(Nota nota) {
-    // Apenas retorna o conteúdo Markdown da nota. Lógica mais complexa pode ser adicionada no futuro.
-    return nota.conteudo;
+  SavePageContentUseCase({required this.repository});
+
+  Future<void> call(Page page) async {
+    await repository.savePageContent(page);
   }
 }
 ```
+
+* **Responsabilidade:** Garantir que o conteúdo da página seja salvo.
+* **Independência:** O caso de uso não sabe onde os dados serão armazenados; ele apenas delega ao repositório.
 
 Este caso de uso lida com a lógica de transformar o conteúdo Markdown em algo legível (ou simplesmente retorná-lo).
 
@@ -103,16 +92,16 @@ Este caso de uso lida com a lógica de transformar o conteúdo Markdown em algo 
 
 Exemplo no Semantica:
 
+A interface `PageRepository` define os métodos necessários para acessar os dados das páginas.
+
 ```dart
-abstract class NotaRepository {
-  Future<List<Nota>> buscarNotas(); // Busca todas as notas.
-  Future<Nota> buscarNotaPorId(String id); // Busca uma nota específica.
-  Future<void> salvarNota(Nota nota); // Salva ou atualiza uma nota.
-  Future<void> excluirNota(String id); // Exclui uma nota.
+abstract class PageRepository {
+  Future<void> savePageContent(Page page);
+  Future<Page> getPage(String path);
 }
 ```
 
-A implementação desses repositórios acontece na camada de dados, mas o domínio só se preocupa com a existência desses métodos.
+Essa interface é implementada pela classe `PageRepositoryImpl` na camada de dados, conectando a lógica do domínio às operações específicas de armazenamento.
 
 ## Por Que a Camada de Domínio é Importante?
 1. **Isolamento e Independência:**
@@ -131,25 +120,6 @@ A implementação desses repositórios acontece na camada de dados, mas o domín
 4. **Manutenção e Escalabilidade:**
 
 * Mudanças na lógica de negócios são centralizadas no domínio, tornando a manutenção mais fácil.
-
-## Como Funciona na Prática?
-
-Imagine o seguinte fluxo no Semantica:
-
-1. Usuário cria uma nota:
-
-* A interface do usuário chama o caso de uso CriarNota, passando título e conteúdo.
-* O caso de uso cria uma instância da entidade Nota e delega a tarefa de salvá-la ao repositório.
-
-2. Usuário quer renderizar uma nota:
-
-* A interface solicita ao caso de uso RenderizarNota que processe a entidade Nota.
-* O caso de uso retorna o conteúdo Markdown da nota.
-
-3. Usuário edita uma nota:
-
-* A interface chama o caso de uso CriarNota novamente, agora com o ID da nota existente.
-* O caso de uso atualiza o conteúdo da nota e salva as alterações.
 
 ## Resumo
 A camada de domínio:
