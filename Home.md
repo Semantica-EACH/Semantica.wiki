@@ -55,3 +55,6 @@ Nosso stack e práticas de desenvolvimento refletem nosso compromisso com a inov
 * **RDFLib:** Manipulação e inferência de dados semânticos robusta.
 * **Clean Architecture:** Estrutura sólida e escalável.
 * **TDD:** Garantia de qualidade e confiabilidade.
+
+## Visão Geral do Sistema de Componentes
+Para uma compreensão mais detalhada sobre como os componentes do sistema foram projetados e integrados na aplicação Flutter, visite a página [[Visão Geral do Sistema de Componentes]]. Nesta página, exploramos a arquitetura modular, gerenciamento de estado e as interações entre as áreas central e lateral, bem como o uso de Cubits e casos de uso específicos.
