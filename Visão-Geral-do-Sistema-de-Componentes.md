@@ -5,15 +5,12 @@ O sistema de componentes descrito no código é uma arquitetura modular que perm
 ## Componentes e ComponentViews
 
 1. **Component:**
-
-  * `Component` é uma classe abstrata que representa um componente genérico. Cada componente tem um título (`title`) e um ícone (`icon`).
-
-  * A classe `Component` define um método abstrato `toComponentView` que deve ser implementado para retornar a view correspondente ao componente (`ComponentView`).
+   * `Component` é uma classe abstrata que representa um componente genérico. Cada componente tem um título (`title`) e um ícone (`icon`).
+   * A classe `Component` define um método abstrato `toComponentView` que deve ser implementado para retornar a view correspondente ao componente (`ComponentView`).
 
 2. **ComponentView:**
-
-  * `ComponentView` é uma classe abstrata que representa a view de um componente. Ela estende `StatelessWidget` e contém um componente (`Component`) associado.
-  * A classe define dois métodos abstratos: `renderCentralContent` e `renderSidebarContent`, que devem ser implementados para renderizar o conteúdo específico do componente na área central e na barra lateral, respectivamente.
+   * `ComponentView` é uma classe abstrata que representa a view de um componente. Ela estende `StatelessWidget` e contém um componente (`Component`) associado.
+   * A classe define dois métodos abstratos: `renderCentralContent` e `renderSidebarContent`, que devem ser implementados para renderizar o conteúdo específico do componente na área central e na barra lateral, respectivamente.
 
 ## Áreas Central e Lateral
 
