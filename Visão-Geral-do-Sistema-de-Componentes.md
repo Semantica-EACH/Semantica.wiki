@@ -41,6 +41,6 @@ O sistema de componentes descrito no código é uma arquitetura modular que perm
 1. **ComponentList:**
    * `ComponentList` é uma interface que define métodos para adicionar e remover componentes.
 2. **SideList:**
-`SideList` é uma implementação de `ComponentList` que representa a lista de componentes na barra lateral. Ela permite adicionar, inserir e remover componentes.
+   * `SideList` é uma implementação de `ComponentList` que representa a lista de componentes na barra lateral. Ela permite adicionar, inserir e remover componentes.
 3. **CentralStack:**
    * `CentralStack` é uma implementação de `ComponentList` que representa a pilha de componentes na área central. Ela permite adicionar e remover componentes, além de navegar entre os componentes na pilha.
